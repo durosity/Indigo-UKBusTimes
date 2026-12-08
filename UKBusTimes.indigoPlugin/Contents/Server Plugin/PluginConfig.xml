@@ -1,0 +1,71 @@
+<?xml version="1.0"?>
+<PluginConfig>
+	<Field id="apiHelp" type="label" fontSize="small" fontColor="darkgray">
+		<Label>Live bus positions need a free API key from the Bus Open Data Service. Register at data.bus-data.dft.gov.uk, then find the key under Account settings. Without a key, departures are timetable-only.</Label>
+	</Field>
+	<Field id="apiKey" type="textfield" defaultValue="">
+		<Label>BODS API key:</Label>
+	</Field>
+	<Field id="liveEnabled" type="checkbox" defaultValue="true">
+		<Label>Live times:</Label>
+		<Description>Adjust departures using live bus positions</Description>
+	</Field>
+	<Field id="pollInterval" type="menu" defaultValue="30">
+		<Label>Check live positions every:</Label>
+		<List>
+			<Option value="20">20 seconds</Option>
+			<Option value="30">30 seconds</Option>
+			<Option value="60">1 minute</Option>
+			<Option value="120">2 minutes</Option>
+		</List>
+	</Field>
+	<Field id="liveRadiusKm" type="textfield" defaultValue="15">
+		<Label>Track buses within (km):</Label>
+	</Field>
+	<Field id="radiusHelp" type="label" fontSize="small" fontColor="darkgray">
+		<Label>Buses further than this from your stops are ignored. 15 km covers roughly 30–40 minutes of travel.</Label>
+	</Field>
+	<Field id="sep1" type="separator"/>
+	<Field id="region" type="menu" defaultValue="north_east">
+		<Label>Timetable region:</Label>
+		<List>
+			<Option value="north_east">North East</Option>
+			<Option value="north_west">North West</Option>
+			<Option value="yorkshire">Yorkshire</Option>
+			<Option value="east_midlands">East Midlands</Option>
+			<Option value="west_midlands">West Midlands</Option>
+			<Option value="east_anglia">East Anglia</Option>
+			<Option value="south_east">South East</Option>
+			<Option value="south_west">South West</Option>
+			<Option value="london">London</Option>
+			<Option value="scotland">Scotland</Option>
+			<Option value="wales">Wales</Option>
+		</List>
+	</Field>
+	<Field id="refreshDays" type="menu" defaultValue="1">
+		<Label>Check for a new timetable:</Label>
+		<List>
+			<Option value="1">Every day</Option>
+			<Option value="3">Every 3 days</Option>
+			<Option value="7">Every week</Option>
+		</List>
+	</Field>
+	<Field id="refreshHour" type="menu" defaultValue="4">
+		<Label>At or after:</Label>
+		<List>
+			<Option value="1">01:00</Option>
+			<Option value="2">02:00</Option>
+			<Option value="3">03:00</Option>
+			<Option value="4">04:00</Option>
+			<Option value="5">05:00</Option>
+			<Option value="12">12:00</Option>
+		</List>
+	</Field>
+	<Field id="regionHelp" type="label" fontSize="small" fontColor="darkgray">
+		<Label>The regional timetable is a 50–150 MB download. Only the stops you use are kept, in a small local cache.</Label>
+	</Field>
+	<Field id="sep2" type="separator"/>
+	<Field id="showDebugInfo" type="checkbox" defaultValue="false">
+		<Label>Debug logging:</Label>
+	</Field>
+</PluginConfig>

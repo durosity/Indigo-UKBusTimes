@@ -1,0 +1,20 @@
+<?xml version="1.0"?>
+<MenuItems>
+	<MenuItem id="updateTimetable">
+		<Name>Download Latest Timetable</Name>
+		<CallbackMethod>menuUpdateTimetable</CallbackMethod>
+	</MenuItem>
+	<MenuItem id="rebuildCache">
+		<Name>Rebuild Timetable Cache</Name>
+		<CallbackMethod>menuRebuildCache</CallbackMethod>
+	</MenuItem>
+	<MenuItem id="liveDiagnostics">
+		<Name>Log Live Feed Diagnostics</Name>
+		<CallbackMethod>menuLiveDiagnostics</CallbackMethod>
+	</MenuItem>
+	<MenuItem id="sep1"/>
+	<MenuItem id="toggleDebug">
+		<Name>Toggle Debug Logging</Name>
+		<CallbackMethod>menuToggleDebug</CallbackMethod>
+	</MenuItem>
+</MenuItems>

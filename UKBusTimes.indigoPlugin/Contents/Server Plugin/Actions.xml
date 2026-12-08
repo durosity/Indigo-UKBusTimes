@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<Actions>
+	<Action id="refresh">
+		<Name>Refresh bus times now</Name>
+		<CallbackMethod>actionRefresh</CallbackMethod>
+	</Action>
+</Actions>

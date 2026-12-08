@@ -1,0 +1,40 @@
+<?xml version="1.0"?>
+<Events>
+	<Event id="busDue">
+		<Name>Bus due within N minutes</Name>
+		<ConfigUI>
+			<Field id="stopDevice" type="menu">
+				<Label>Bus Stop:</Label>
+				<List class="indigo.devices" filter="self.busStop"/>
+			</Field>
+			<Field id="minutes" type="textfield" defaultValue="5">
+				<Label>Minutes:</Label>
+			</Field>
+			<Field id="lineFilter" type="textfield" defaultValue="">
+				<Label>Only these lines:</Label>
+			</Field>
+			<Field id="liveOnly" type="checkbox" defaultValue="false">
+				<Label>Live only:</Label>
+				<Description>Ignore buses with no live position</Description>
+			</Field>
+			<Field id="help" type="label" fontSize="small" fontColor="darkgray">
+				<Label>Fires once per bus, when it comes within the set number of minutes of the stop.</Label>
+			</Field>
+		</ConfigUI>
+	</Event>
+	<Event id="lastBus">
+		<Name>Last bus of the day approaching</Name>
+		<ConfigUI>
+			<Field id="stopDevice" type="menu">
+				<Label>Bus Stop:</Label>
+				<List class="indigo.devices" filter="self.busStop"/>
+			</Field>
+			<Field id="minutes" type="textfield" defaultValue="20">
+				<Label>Minutes:</Label>
+			</Field>
+			<Field id="help" type="label" fontSize="small" fontColor="darkgray">
+				<Label>Uses the device's line filter. Fires once a day, when the last departure comes within the set number of minutes.</Label>
+			</Field>
+		</ConfigUI>
+	</Event>
+</Events>

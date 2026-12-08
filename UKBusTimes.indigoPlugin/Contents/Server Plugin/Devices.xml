@@ -1,0 +1,245 @@
+<?xml version="1.0"?>
+<Devices>
+	<Device type="custom" id="busStop">
+		<Name>Bus Stop</Name>
+		<ConfigUI>
+			<Field id="stopId" type="textfield" hidden="true" defaultValue=""/>
+			<Field id="address" type="textfield" hidden="true" defaultValue=""/>
+			<Field id="searchText" type="textfield" defaultValue="">
+				<Label>Search stops:</Label>
+			</Field>
+			<Field id="searchButton" type="button">
+				<Label/>
+				<Title>Search</Title>
+				<CallbackMethod>searchStops</CallbackMethod>
+			</Field>
+			<Field id="searchHelp" type="label" fontSize="small" fontColor="darkgray">
+				<Label>Search by stop name or code. Leave blank and press Search to list stops near your Indigo location.</Label>
+			</Field>
+			<Field id="stopMenu" type="menu" defaultValue="">
+				<Label>Stop:</Label>
+				<List class="self" method="stopList" dynamicReload="true"/>
+				<CallbackMethod>stopSelected</CallbackMethod>
+			</Field>
+			<Field id="stopCode" type="textfield" defaultValue="">
+				<Label>Or ATCO / SMS code:</Label>
+			</Field>
+			<Field id="codeHelp" type="label" fontSize="small" fontColor="darkgray">
+				<Label>Optional. The code on the stop flag or bustimes.org page, e.g. 41000008NC77 or twramgdm. Overrides the list.</Label>
+			</Field>
+			<Field id="sep1" type="separator"/>
+			<Field id="lineFilter" type="textfield" defaultValue="">
+				<Label>Only these lines:</Label>
+			</Field>
+			<Field id="lineHelp" type="label" fontSize="small" fontColor="darkgray">
+				<Label>Comma separated, e.g. 62, Q3. Leave blank for all lines.</Label>
+			</Field>
+			<Field id="lookahead" type="textfield" defaultValue="120">
+				<Label>Look ahead (minutes):</Label>
+			</Field>
+		</ConfigUI>
+		<States>
+			<State id="displayStatus">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Display</TriggerLabel>
+				<ControlPageLabel>Display</ControlPageLabel>
+			</State>
+			<State id="stopName">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Stop name</TriggerLabel>
+				<ControlPageLabel>Stop name</ControlPageLabel>
+			</State>
+			<State id="stopCode">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Stop ATCO code</TriggerLabel>
+				<ControlPageLabel>Stop ATCO code</ControlPageLabel>
+			</State>
+			<State id="departureCount">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Departures in window</TriggerLabel>
+				<ControlPageLabel>Departures in window</ControlPageLabel>
+			</State>
+			<State id="liveCount">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Live departures in window</TriggerLabel>
+				<ControlPageLabel>Live departures in window</ControlPageLabel>
+			</State>
+			<State id="dep1_display">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 1: display</TriggerLabel>
+				<ControlPageLabel>Departure 1: display</ControlPageLabel>
+			</State>
+			<State id="dep1_line">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 1: line</TriggerLabel>
+				<ControlPageLabel>Departure 1: line</ControlPageLabel>
+			</State>
+			<State id="dep1_destination">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 1: destination</TriggerLabel>
+				<ControlPageLabel>Departure 1: destination</ControlPageLabel>
+			</State>
+			<State id="dep1_operator">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 1: operator</TriggerLabel>
+				<ControlPageLabel>Departure 1: operator</ControlPageLabel>
+			</State>
+			<State id="dep1_scheduled">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 1: scheduled time</TriggerLabel>
+				<ControlPageLabel>Departure 1: scheduled time</ControlPageLabel>
+			</State>
+			<State id="dep1_expected">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 1: expected time</TriggerLabel>
+				<ControlPageLabel>Departure 1: expected time</ControlPageLabel>
+			</State>
+			<State id="dep1_minutes">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Departure 1: minutes away</TriggerLabel>
+				<ControlPageLabel>Departure 1: minutes away</ControlPageLabel>
+			</State>
+			<State id="dep1_live">
+				<ValueType boolType="TrueFalse">Boolean</ValueType>
+				<TriggerLabel>Departure 1: is live</TriggerLabel>
+				<ControlPageLabel>Departure 1: is live</ControlPageLabel>
+			</State>
+			<State id="dep1_delay">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Departure 1: minutes late</TriggerLabel>
+				<ControlPageLabel>Departure 1: minutes late</ControlPageLabel>
+			</State>
+			<State id="dep1_vehicle">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 1: vehicle</TriggerLabel>
+				<ControlPageLabel>Departure 1: vehicle</ControlPageLabel>
+			</State>
+			<State id="dep2_display">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 2: display</TriggerLabel>
+				<ControlPageLabel>Departure 2: display</ControlPageLabel>
+			</State>
+			<State id="dep2_line">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 2: line</TriggerLabel>
+				<ControlPageLabel>Departure 2: line</ControlPageLabel>
+			</State>
+			<State id="dep2_destination">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 2: destination</TriggerLabel>
+				<ControlPageLabel>Departure 2: destination</ControlPageLabel>
+			</State>
+			<State id="dep2_operator">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 2: operator</TriggerLabel>
+				<ControlPageLabel>Departure 2: operator</ControlPageLabel>
+			</State>
+			<State id="dep2_scheduled">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 2: scheduled time</TriggerLabel>
+				<ControlPageLabel>Departure 2: scheduled time</ControlPageLabel>
+			</State>
+			<State id="dep2_expected">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 2: expected time</TriggerLabel>
+				<ControlPageLabel>Departure 2: expected time</ControlPageLabel>
+			</State>
+			<State id="dep2_minutes">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Departure 2: minutes away</TriggerLabel>
+				<ControlPageLabel>Departure 2: minutes away</ControlPageLabel>
+			</State>
+			<State id="dep2_live">
+				<ValueType boolType="TrueFalse">Boolean</ValueType>
+				<TriggerLabel>Departure 2: is live</TriggerLabel>
+				<ControlPageLabel>Departure 2: is live</ControlPageLabel>
+			</State>
+			<State id="dep2_delay">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Departure 2: minutes late</TriggerLabel>
+				<ControlPageLabel>Departure 2: minutes late</ControlPageLabel>
+			</State>
+			<State id="dep2_vehicle">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 2: vehicle</TriggerLabel>
+				<ControlPageLabel>Departure 2: vehicle</ControlPageLabel>
+			</State>
+			<State id="dep3_display">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 3: display</TriggerLabel>
+				<ControlPageLabel>Departure 3: display</ControlPageLabel>
+			</State>
+			<State id="dep3_line">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 3: line</TriggerLabel>
+				<ControlPageLabel>Departure 3: line</ControlPageLabel>
+			</State>
+			<State id="dep3_destination">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 3: destination</TriggerLabel>
+				<ControlPageLabel>Departure 3: destination</ControlPageLabel>
+			</State>
+			<State id="dep3_operator">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 3: operator</TriggerLabel>
+				<ControlPageLabel>Departure 3: operator</ControlPageLabel>
+			</State>
+			<State id="dep3_scheduled">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 3: scheduled time</TriggerLabel>
+				<ControlPageLabel>Departure 3: scheduled time</ControlPageLabel>
+			</State>
+			<State id="dep3_expected">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 3: expected time</TriggerLabel>
+				<ControlPageLabel>Departure 3: expected time</ControlPageLabel>
+			</State>
+			<State id="dep3_minutes">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Departure 3: minutes away</TriggerLabel>
+				<ControlPageLabel>Departure 3: minutes away</ControlPageLabel>
+			</State>
+			<State id="dep3_live">
+				<ValueType boolType="TrueFalse">Boolean</ValueType>
+				<TriggerLabel>Departure 3: is live</TriggerLabel>
+				<ControlPageLabel>Departure 3: is live</ControlPageLabel>
+			</State>
+			<State id="dep3_delay">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Departure 3: minutes late</TriggerLabel>
+				<ControlPageLabel>Departure 3: minutes late</ControlPageLabel>
+			</State>
+			<State id="dep3_vehicle">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Departure 3: vehicle</TriggerLabel>
+				<ControlPageLabel>Departure 3: vehicle</ControlPageLabel>
+			</State>
+			<State id="lastBusTime">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Last bus: scheduled time</TriggerLabel>
+				<ControlPageLabel>Last bus: scheduled time</ControlPageLabel>
+			</State>
+			<State id="lastBusLine">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Last bus: line</TriggerLabel>
+				<ControlPageLabel>Last bus: line</ControlPageLabel>
+			</State>
+			<State id="lastBusMinutes">
+				<ValueType>Integer</ValueType>
+				<TriggerLabel>Last bus: minutes away</TriggerLabel>
+				<ControlPageLabel>Last bus: minutes away</ControlPageLabel>
+			</State>
+			<State id="liveStatus">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Live feed status</TriggerLabel>
+				<ControlPageLabel>Live feed status</ControlPageLabel>
+			</State>
+			<State id="lastUpdate">
+				<ValueType>String</ValueType>
+				<TriggerLabel>Last updated</TriggerLabel>
+				<ControlPageLabel>Last updated</ControlPageLabel>
+			</State>
+		</States>
+		<UiDisplayStateId>displayStatus</UiDisplayStateId>
+	</Device>
+</Devices>

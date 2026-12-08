@@ -24,6 +24,7 @@ from timetable import TZ, UTC, SCHEMA_VERSION, BuildCancelled, Timetable
 DEP_COUNT = 3
 UPDATE_EVERY_S = 15
 SCHEDULED_GRACE_S = 60      # keep a scheduled-only departure this long after its time
+WARN_AFTER_FAILURES = 3     # consecutive live feed failures before a warning
 PASSED_STOP_M = 60          # vehicle this far beyond the stop counts as departed
 
 REGIONS = {
@@ -302,18 +303,25 @@ class Plugin(indigo.PluginBase):
             self.logger.error(f"{err}. Live times are off until the key is changed in the plugin configuration.")
             return False
         except Exception as err:
+            # Brief hiccups (a DNS blip, a slow response) are retried quietly at
+            # the normal interval. Only a run of failures is worth a warning,
+            # after which retries back off.
             self.fetch_failures += 1
-            backoff = min(poll_s * (2 ** self.fetch_failures), 600)
+            if self.fetch_failures < WARN_AFTER_FAILURES:
+                backoff = poll_s
+            else:
+                backoff = min(poll_s * (2 ** (self.fetch_failures - WARN_AFTER_FAILURES + 1)), 600)
             self.next_fetch = time.time() + backoff
-            if self.fetch_failures == 1:
+            if self.fetch_failures == WARN_AFTER_FAILURES:
                 self.logger.warning(f"Live feed unavailable ({err}); showing timetable times, retrying")
             else:
-                self.logger.debug(f"Live feed still unavailable ({err}); next try in {backoff:.0f}s")
+                self.logger.debug(f"Live feed unavailable ({err}), failure {self.fetch_failures}; "
+                                  f"next try in {backoff:.0f}s")
             # keep previous matches until they go stale
             self.live = {k: v for k, v in self.live.items()
                          if (now - v["recorded"]).total_seconds() <= live.STALE_AFTER_S}
             return False
-        if self.fetch_failures:
+        if self.fetch_failures >= WARN_AFTER_FAILURES:
             self.logger.info("Live feed restored")
         self.fetch_failures = 0
         self.next_fetch = time.time() + poll_s
@@ -488,7 +496,7 @@ class Plugin(indigo.PluginBase):
             return "API key rejected"
         if not self.pluginPrefs.get("liveEnabled", True):
             return "Off"
-        if self.fetch_failures:
+        if self.fetch_failures >= WARN_AFTER_FAILURES:
             return "Feed unavailable"
         return "OK"
 
@@ -706,11 +714,28 @@ class Plugin(indigo.PluginBase):
             f"{f} {100 * sum(1 for v in vehicles if v[f]) // n}%" for f in fields))
         ops = Counter(v["operator"] or "?" for v in vehicles)
         lines.append("  Operators: " + ", ".join(f"{k} ({c})" for k, c in ops.most_common(10)))
+        try:
+            conn2 = self.tt.connect(self.region)
+            ours = {r[0].upper() for r in conn2.execute(
+                "SELECT DISTINCT r.short_name FROM trips t JOIN routes r ON r.route_id = t.route_id") if r[0]}
+            conn2.close()
+        except Exception:
+            ours = set()
+        now = datetime.datetime.now(UTC)
+        on_ours = [v for v in vehicles if v["line"] in ours or v["published_line"] in ours]
+        fresh = [v for v in on_ours if v["recorded"] and (now - v["recorded"]).total_seconds() <= live.STALE_AFTER_S]
+        lines.append(f"  Lines at your stops: {', '.join(sorted(ours)) or 'none'} — "
+                     f"{len(on_ours)} vehicles on them, {len(fresh)} reporting in the last 5 minutes")
         lines.append(f"  Matched by journey: {stats['journey']}, by position: {stats['position']}, "
-                     f"unmatched on our lines: {stats['unmatched']}, other lines: {stats['no_line']}, "
-                     f"stale: {stats['stale']}")
-        for m in sorted(matches.values(), key=lambda x: x["delay_s"]):
-            lines.append(f"    trip {m['trip_id'][:14]}… vehicle {m['vehicle'] or '?'}: "
-                         f"{m['delay_s'] / 60:+.1f} min ({m['quality']})")
+                     f"other journeys on our lines: {stats['untracked']}, unmatched: {stats['unmatched']}, "
+                     f"other lines: {stats['no_line']}, stale: {stats['stale']}")
+        delays = {m["vehicle"]: m["delay_s"] for m in matches.values()}
+        for v in sorted(fresh, key=lambda x: (x["line"], x["vehicle_ref"])):
+            aimed = v["origin_aimed"].astimezone(TZ).strftime("%H:%M") if v["origin_aimed"] else "--:--"
+            result = v.get("result", "?")
+            if v["vehicle_ref"] in delays and result in ("journey", "position"):
+                result = f"matched by {result}, {delays[v['vehicle_ref']] / 60:+.1f} min"
+            lines.append(f"    {v['line']} vehicle {v['vehicle_ref'] or '?'}: {v['origin_name'] or v['origin_ref']} "
+                         f"{aimed} → {v['destination_name'] or v['destination_ref']}: {result}")
         self.logger.info("\n".join(lines))
         return True

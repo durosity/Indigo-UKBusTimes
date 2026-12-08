@@ -69,7 +69,7 @@ def fetch(api_key, bbox, operators=None, timeout=20):
     if operators:
         params["operatorRef"] = ",".join(sorted(operators))
     url = SIRI_URL + "?" + urllib.parse.urlencode(params)
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/xml"})
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/xml, */*"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             return resp.read()
@@ -189,17 +189,19 @@ class Matcher:
             by_line.setdefault(trip["line"], []).append(trip)
 
         stats = {"vehicles": len(vehicles), "stale": 0, "no_line": 0,
-                 "journey": 0, "position": 0, "unmatched": 0}
+                 "journey": 0, "position": 0, "unmatched": 0, "untracked": 0}
         claims = {}
         leftovers = []
         for v in vehicles:
             rec = v["recorded"]
             if rec is None or (now - rec).total_seconds() > STALE_AFTER_S:
                 stats["stale"] += 1
+                v["result"] = "stale"
                 continue
             cands = by_line.get(v["line"]) or by_line.get(v["published_line"])
             if not cands:
                 stats["no_line"] += 1
+                v["result"] = "no running trip on this line passes your stops"
                 continue
             if v["operator"]:
                 same_op = [c for c in cands if c["noc"] == v["operator"]]
@@ -212,6 +214,13 @@ class Matcher:
                 live = self._live(v, trip, loc, "journey")
                 if key not in claims or _better(live, claims[key]):
                     claims[key] = live
+                v["result"] = "journey"
+            elif v["origin_aimed"] is not None:
+                # The vehicle says which journey it's on, and it isn't one that
+                # serves our stops (e.g. the other direction, or a short working).
+                # Matching it by position would attach it to the wrong trip.
+                stats["untracked"] += 1
+                v["result"] = "journey doesn't serve your stops"
             else:
                 leftovers.append((v, cands))
 
@@ -238,6 +247,10 @@ class Matcher:
                 continue
             assigned.add(n)
             claims[key] = self._live(leftovers[n][0], c, loc, "position")
+            leftovers[n][0]["result"] = "position"
+        for n, (v, _) in enumerate(leftovers):
+            if n not in assigned:
+                v["result"] = "no trip fits its position"
         stats["unmatched"] = len(leftovers) - len(assigned)
         for live in claims.values():
             stats[live["quality"]] += 1
